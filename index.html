@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>5A8 雲的形成 — 互動探究實驗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== 學生登入畫面（淺色簡潔） ==================== -->
+  <div id="login-screen" class="login-overlay">
+    <button id="login-teacher-btn" class="floating-teacher-entry" title="教師後台">
+      教師後台
+    </button>
+
+    <div class="login-card">
+      <div class="login-badge">5A8 科學探究</div>
+      <h1 class="login-title">☁️ 雲的形成</h1>
+
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label">班別</label>
+          <div class="class-selector" role="radiogroup" aria-label="班別">
+            <button type="button" class="class-btn active" data-class="5K">5K</button>
+            <button type="button" class="class-btn" data-class="5C">5C</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="student-no-input">學號（1 – 40）</label>
+          <input
+            id="student-no-input"
+            type="number"
+            min="1"
+            max="40"
+            placeholder="輸入學號"
+            autocomplete="off"
+            inputmode="numeric"
+          />
+          <div class="quick-no-grid" id="quick-no-grid" aria-label="學號快選"></div>
+        </div>
+
+        <div id="login-error" class="form-error hidden"></div>
+
+        <button id="start-inquiry-btn" class="primary-btn full-width large-btn">
+          開始探究
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 主學習介面（淺色簡潔 · iPad 橫向零遮擋） ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- 頂部精簡工具列 -->
+    <header class="top-bar">
+      <div class="top-left">
+        <span class="brand-title">☁️ 5A8 雲的形成</span>
+        <div class="student-pill" id="student-info-pill">
+          <span id="display-student-label">5K · 01 號</span>
+          <button id="switch-student-btn" class="mini-ghost-btn" title="登出">登出</button>
+        </div>
+      </div>
+
+      <!-- 視角控制：只留最核心「全景」與「海面觀測熱點」 -->
+      <nav class="camera-nav" aria-label="視角控制">
+        <button class="cam-btn active" data-view="overview">全景</button>
+        <button class="cam-btn" data-view="ocean">🌊 海面觀測熱點</button>
+      </nav>
+
+      <div class="top-right">
+        <button id="open-records-btn" class="hud-action-btn primary-tint">
+          <span>📊 圖表與數據</span>
+          <span id="record-count-badge" class="count-badge">0</span>
+        </button>
+        <button id="open-teacher-btn" class="hud-action-btn">教師後台</button>
+      </div>
+    </header>
+
+    <!-- 主工作區：左控制欄 | 中央純淨 3D 舞台 | 右側微觀放大鏡（展開時停靠） -->
+    <main class="workspace-main">
+      <!-- ==================== 左側：海面水氣成雲（精簡核心） ==================== -->
+      <section class="control-panel" aria-label="海面水氣成雲">
+        <div class="temp-control-box">
+          <div class="temp-readout-row">
+            <span class="temp-label">海面氣溫</span>
+            <div class="temp-value-wrap">
+              <span id="temp-value" class="temp-value">22</span>
+              <span class="temp-unit">°C</span>
+            </div>
+          </div>
+
+          <input
+            id="temp-slider"
+            class="temp-slider"
+            type="range"
+            min="5"
+            max="38"
+            step="1"
+            value="22"
+            aria-label="海面氣溫"
+          />
+          <div class="slider-ticks">
+            <span>5°C</span>
+            <span>38°C</span>
+          </div>
+
+          <!-- 快捷鍵：10°C、22°C、35°C -->
+          <div class="preset-row">
+            <button class="preset-btn" data-temp="10">10°C</button>
+            <button class="preset-btn active" data-temp="22">22°C</button>
+            <button class="preset-btn" data-temp="35">35°C</button>
+          </div>
+        </div>
+
+        <!-- 即時推算：水氣含量、雲層厚度、雲的形態 -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">空氣水氣含量</span>
+              <span class="metric-value-box"><strong id="vapor-value">15.5</strong> <small>g/m³</small></span>
+            </div>
+            <div class="metric-bar-bg">
+              <div id="vapor-bar" class="metric-bar vapor-bar" style="width: 42%;"></div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">雲層厚度</span>
+              <span class="metric-value-box"><strong id="thickness-value">2.7</strong> <small>km</small></span>
+            </div>
+            <div class="metric-bar-bg">
+              <div id="thickness-bar" class="metric-bar thickness-bar" style="width: 26%;"></div>
+            </div>
+          </div>
+
+          <div class="metric-card cloud-type-card">
+            <div class="cloud-type-top">
+              <span class="metric-label">雲的形態</span>
+              <span id="cloud-type-badge" class="cloud-type-badge type-cumulus">積狀雲</span>
+            </div>
+            <p id="cloud-type-desc" class="cloud-type-desc">
+              蒸發加快，隨上升氣流凝結成棉花狀雲朵。
+            </p>
+          </div>
+        </div>
+
+        <div class="record-actions">
+          <button id="record-data-btn" class="primary-btn full-width">
+            ＋ 記錄此次實驗數據
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 中央：純淨 3D 宏觀場景 ==================== -->
+      <div class="stage-column">
+        <div id="scene-container" class="scene-container">
+          <canvas id="scene-canvas"></canvas>
+          <div id="hotspots-layer" class="hotspots-layer"></div>
+
+          <!-- 預設右上角：微觀粒子放大鏡啟動鍵 -->
+          <button id="microscope-toggle-btn" class="microscope-launcher" title="展開微觀粒子放大鏡">
+            <span>🔬</span>
+            <span>微觀放大鏡</span>
+          </button>
+        </div>
+
+        <!-- 海面觀測熱點精簡資訊條（停靠於 3D 畫面外下方，絕不遮擋圖片） -->
+        <div id="hotspot-card" class="hotspot-dock hidden">
+          <div class="hotspot-dock-main">
+            <span id="hotspot-card-title" class="hotspot-dock-title">🌊 海面觀測熱點</span>
+            <div id="hotspot-card-metrics" class="hotspot-card-metrics"></div>
+          </div>
+          <div class="hotspot-dock-actions">
+            <button id="hotspot-open-micro-btn" class="mini-primary-btn">🔬 看蒸發微觀</button>
+            <button id="close-hotspot-card" class="icon-close-btn" aria-label="關閉">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 右側：展開後的微觀粒子放大鏡（不遮擋 3D 圖片） ==================== -->
+      <aside id="microscope-widget" class="microscope-widget collapsed" aria-label="微觀粒子放大鏡">
+        <div id="microscope-panel" class="microscope-panel hidden">
+          <div class="micro-header">
+            <h3>🔬 微觀粒子放大鏡</h3>
+            <button id="microscope-collapse-btn" class="icon-close-btn" title="收合">✕</button>
+          </div>
+
+          <div class="micro-tabs" role="tablist">
+            <button class="micro-tab active" data-mode="evaporation" role="tab" aria-selected="true">蒸發</button>
+            <button class="micro-tab" data-mode="cloud" role="tab" aria-selected="false">雲的結構</button>
+          </div>
+
+          <div class="micro-canvas-wrap">
+            <canvas id="microscope-canvas" width="300" height="210"></canvas>
+            <div id="micro-badge-overlay" class="micro-badge-overlay">22°C</div>
+          </div>
+
+          <div id="micro-legend" class="micro-legend"></div>
+          <p id="micro-explanation" class="micro-explanation"></p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== 彈窗：觀測圖表與數據紀錄 ==================== -->
+  <div id="records-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="records-modal-title">
+    <div class="modal-shell records-modal-shell">
+      <div class="modal-header">
+        <div>
+          <h2 id="records-modal-title">📊 觀測圖表與數據紀錄</h2>
+          <p id="records-student-subtitle" class="modal-subtitle">5K · 01 號</p>
+        </div>
+        <button id="close-records-modal" class="icon-close-btn large-close" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="chart">棒形圖與小結</button>
+        <button class="modal-tab" data-tab="table">詳細表格 (<span id="table-count-span">0</span>)</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 分頁一：棒形圖與觀察小結 -->
+        <div id="tab-chart" class="tab-pane active">
+          <div id="empty-chart-guide" class="empty-guide hidden">
+            <h3>尚未記錄數據</h3>
+            <p>請先調整海面氣溫（例如 10°C、22°C、35°C）並按「記錄此次實驗數據」。</p>
+            <button id="back-to-experiment-btn" class="primary-btn">返回實驗</button>
+          </div>
+
+          <div id="chart-content-area">
+            <div class="chart-stage">
+              <canvas id="bar-chart-canvas" width="960" height="490"></canvas>
+            </div>
+
+            <div class="summary-section">
+              <div class="summary-header-row">
+                <label for="observation-summary" class="summary-label">觀察小結</label>
+                <button type="button" id="fill-guide-btn" class="mini-outline-btn">填入參考句型</button>
+              </div>
+              <textarea
+                id="observation-summary"
+                rows="2"
+                placeholder="寫下你的觀察：海面氣溫升高時，水氣含量、雲層厚度與雲的形態有什麼變化？"
+              ></textarea>
+            </div>
+
+            <div class="export-bar">
+              <div class="export-status" id="upload-status-msg"></div>
+              <div class="export-buttons">
+                <button id="download-png-btn" class="secondary-btn">下載 .png</button>
+                <button id="upload-sheets-btn" class="primary-btn success-btn">上載到 Google Sheets</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分頁二：詳細表格 -->
+        <div id="tab-table" class="tab-pane hidden">
+          <div class="table-toolbar">
+            <span class="table-tip">已依海面氣溫由低至高排序</span>
+            <button id="clear-all-records-btn" class="danger-ghost-btn">清空全部</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>海面氣溫 (°C)</th>
+                  <th>水氣含量 (g/m³)</th>
+                  <th>雲層厚度 (km)</th>
+                  <th>雲的形態</th>
+                  <th>時間</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="records-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：教師後台密碼驗證 ==================== -->
+  <div id="teacher-auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-shell auth-modal-shell">
+      <div class="modal-header">
+        <h2>教師後台登入</h2>
+        <button id="close-teacher-auth" class="icon-close-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <input
+          id="teacher-password-input"
+          type="password"
+          class="text-input"
+          placeholder="請輸入密碼"
+          autocomplete="off"
+        />
+        <div id="teacher-auth-error" class="form-error hidden">密碼錯誤，請重新輸入。</div>
+        <button id="teacher-login-submit" class="primary-btn full-width" style="margin-top: 12px;">登入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：教師後台系統 ==================== -->
+  <div id="teacher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-shell teacher-modal-shell">
+      <div class="modal-header">
+        <div>
+          <h2>教師後台 — 學生 PNG 報告</h2>
+          <p class="modal-subtitle">點擊任何同學的圖片即可放大作課堂解說</p>
+        </div>
+        <div class="teacher-header-actions">
+          <button id="teacher-sync-btn" class="secondary-btn">🔄 同步資料</button>
+          <button id="teacher-export-csv-btn" class="secondary-btn">匯出 CSV</button>
+          <button id="close-teacher-modal" class="icon-close-btn large-close">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="teacher-tab active" data-ttab="gallery">全班報告 (<span id="teacher-total-count">0</span>)</button>
+        <button class="teacher-tab" data-ttab="settings">雲端連線</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 分頁一：全班 PNG 畫廊 -->
+        <div id="ttab-gallery" class="ttab-pane active">
+          <div class="teacher-filter-bar">
+            <div class="filter-chips">
+              <button class="filter-chip active" data-filter-class="ALL">全部</button>
+              <button class="filter-chip" data-filter-class="5K">5K</button>
+              <button class="filter-chip" data-filter-class="5C">5C</button>
+            </div>
+            <div class="filter-right">
+              <input id="teacher-search-input" type="text" class="search-input" placeholder="搜尋學號..." />
+              <select id="teacher-sort-select" class="select-input" aria-label="排序">
+                <option value="newest">最新提交</option>
+                <option value="student">依班別學號</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="teacher-sync-banner" class="sync-banner hidden"></div>
+          <div id="teacher-gallery-grid" class="teacher-gallery-grid"></div>
+        </div>
+
+        <!-- 分頁二：雲端連線設定（精簡） -->
+        <div id="ttab-settings" class="ttab-pane hidden">
+          <div class="settings-card">
+            <div class="quick-links-row">
+              <a href="https://docs.google.com/spreadsheets/d/1KVizXLHAxhfVQ42Op3mg7_B44aOaCmH5kAgpyHyovQ0/edit?gid=293124863#gid=293124863" target="_blank" rel="noopener" class="secondary-btn" style="text-decoration:none;">📊 開啟 Google 試算表</a>
+              <a href="https://drive.google.com/drive/u/0/folders/1_8Bjm35ICegefiqbVCc8-kbHRHIl3ltO" target="_blank" rel="noopener" class="secondary-btn" style="text-decoration:none;">📁 開啟 Google Drive 資料夾</a>
+            </div>
+
+            <label class="form-label" for="sheets-url-input">Apps Script 網址（已預設連線）</label>
+            <div class="url-input-row">
+              <input id="sheets-url-input" type="url" class="text-input" />
+              <button id="save-sheets-url-btn" class="primary-btn">儲存</button>
+            </div>
+
+            <label class="form-label" for="student-share-url">學生分享連結</label>
+            <div class="url-input-row">
+              <input id="student-share-url" type="text" class="text-input" readonly />
+              <button id="copy-share-url-btn" class="secondary-btn">複製</button>
+            </div>
+
+            <div class="settings-danger-row">
+              <button id="clear-local-submissions-btn" class="danger-ghost-btn">清除本機快取</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 教師放大解說全螢幕 Lightbox ==================== -->
+  <div id="lightbox-modal" class="lightbox-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-topbar">
+      <div class="lightbox-student-info">
+        <span id="lightbox-title">5K · 12 號</span>
+        <span id="lightbox-time" class="lightbox-time"></span>
+      </div>
+
+      <div class="lightbox-tools">
+        <button id="lb-zoom-out" class="lb-tool-btn" title="縮小">－</button>
+        <span id="lb-zoom-label" class="lb-zoom-label">100%</span>
+        <button id="lb-zoom-in" class="lb-tool-btn" title="放大">＋</button>
+        <button id="lb-zoom-reset" class="lb-tool-btn">重設</button>
+
+        <span class="lb-divider"></span>
+
+        <button id="lb-tool-pan" class="lb-tool-btn active">移動</button>
+        <button id="lb-tool-red" class="lb-tool-btn">紅筆</button>
+        <button id="lb-tool-yellow" class="lb-tool-btn">螢光筆</button>
+        <button id="lb-clear-draw" class="lb-tool-btn">清除</button>
+
+        <span class="lb-divider"></span>
+
+        <button id="lb-download-btn" class="lb-tool-btn">下載</button>
+        <button id="lb-close-btn" class="lb-tool-btn close-red">關閉</button>
+      </div>
+    </div>
+
+    <div id="lightbox-stage" class="lightbox-stage">
+      <button id="lb-prev-btn" class="lb-nav-btn prev" title="上一位">‹</button>
+      <div id="lb-canvas-container" class="lb-canvas-container">
+        <img id="lb-image" alt="學生報告 PNG" draggable="false" />
+        <canvas id="lb-draw-canvas" class="lb-draw-canvas"></canvas>
+      </div>
+      <button id="lb-next-btn" class="lb-nav-btn next" title="下一位">›</button>
+    </div>
+
+    <div class="lightbox-footer">
+      <div id="lb-summary-preview" class="lb-summary-preview"></div>
+      <div class="lb-index-indicator" id="lb-index-indicator">1 / 1</div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="window.__threeCdnFailed=true"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/microscope.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/chartReport.js"></script>
+  <script src="js/teacher.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
